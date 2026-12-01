@@ -1,5 +1,5 @@
 import { Schema } from "mongoose";
-import { applyAutoSlug, applyDefaultImage, opts, registerModel } from "../helpers";
+import { applyAutoSlug, applyCleanRedDefaultMedia, opts, registerModel } from "../helpers";
 
 const CategorySchema = new Schema(
   {
@@ -12,7 +12,8 @@ const CategorySchema = new Schema(
   opts
 );
 
-applyAutoSlug(CategorySchema);
-applyDefaultImage(CategorySchema, { field: "icon", size: "500x500" });
+CategorySchema.index({ isActive: 1, sortOrder: 1 });
 
+applyAutoSlug(CategorySchema);
+applyCleanRedDefaultMedia(CategorySchema, { field: "icon", kind: "icon" });
 export const Category = registerModel("Category", CategorySchema);

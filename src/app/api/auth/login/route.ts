@@ -1,51 +1,52 @@
-import { compare } from "bcryptjs";
 import { NextResponse } from "next/server";
-import { z } from "zod";
-import { createSessionToken, setSessionCookie } from "@/lib/auth";
-import { getUsersCollection } from "@/lib/db";
-
-const loginSchema = z.object({
-  email: z.string().trim().email().max(254),
-  password: z.string().min(1).max(72),
-});
+import { loginSchema } from "@/lib/validations/auth.schema";
+import { signAuthToken, AUTH_COOKIE_NAME } from "@/lib/auth"; // ปรับตามไฟล์จัดการ JWT ของคุณ
+import { AuthServiceError, LoginUser } from "@/server/services/auth.service";
 
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => null);
-  const parsed = loginSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ message: "กรุณากรอกอีเมลและรหัสผ่านให้ถูกต้อง" }, { status: 400 });
-  }
-
   try {
-    const user = await (await getUsersCollection()).findOne({
-      email: parsed.data.email.toLowerCase(),
-    });
-    if (user && !user.passwordHash) {
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") {
       return NextResponse.json(
-        { message: "บัญชีนี้สมัครด้วย Google กรุณากด \"เข้าสู่ระบบด้วย Google\"" },
-        { status: 401 }
+        { error: "รูปแบบข้อมูลไม่ถูกต้อง" },
+        { status: 400 }
       );
     }
-    if (!user || !user.passwordHash || !(await compare(parsed.data.password, user.passwordHash))) {
-      return NextResponse.json({ message: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" }, { status: 401 });
-    }
-    if (!user.isActive) {
-      return NextResponse.json({ message: "บัญชีนี้ถูกระงับชั่วคราว กรุณาติดต่อผู้ดูแลระบบ" }, { status: 403 });
+
+    const parsed = loginSchema.safeParse(body);
+    if (!parsed.success) {
+      const firstIssue = parsed.error.issues[0];
+      return NextResponse.json(
+        { error: firstIssue?.message || "ข้อมูลเข้าสู่ระบบไม่ถูกต้อง" },
+        { status: 400 }
+      );
     }
 
-    const token = await createSessionToken({ ...user, _id: user._id });
-    const response = NextResponse.json({
-      user: {
-        id: user._id.toString(),
-        name: user.name,
-        email: user.email,
-        roles: user.roles,
-        isActive: user.isActive,
-      },
+    const user = await LoginUser(parsed.data);
+    const token = await signAuthToken({ sub: user.id, roles: user.roles });
+
+    const response = NextResponse.json({ user }, { status: 200 });
+    response.cookies.set(AUTH_COOKIE_NAME, token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7, // 7 วัน
     });
-    setSessionCookie(response, token);
+
     return response;
-  } catch {
-    return NextResponse.json({ message: "ระบบเข้าสู่ระบบขัดข้อง กรุณาตรวจการเชื่อมต่อฐานข้อมูล" }, { status: 500 });
+  } catch (error: unknown) {
+    if (error instanceof AuthServiceError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: error.status }
+      );
+    }
+
+    console.error("POST /api/auth/login error:", error);
+    return NextResponse.json(
+      { error: "เกิดข้อผิดพลาดในระบบ กรุณาลองใหม่อีกครั้ง" },
+      { status: 500 }
+    );
   }
 }

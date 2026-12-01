@@ -42,7 +42,7 @@ const UserSchema = new Schema(
     driverProfile: {
       vehiclePlate: { type: String, trim: true }, // เช่น "1กข-1234"
       // vehicleType: { type: String, trim: true },  // เช่น "กระบะตู้ทึบ", "มอเตอร์ไซค์"
-      isAvailable: { type: Boolean, default: true },
+      isAvailable: { type: Boolean, default: false },
     },
 
     lastLoginAt: Date,

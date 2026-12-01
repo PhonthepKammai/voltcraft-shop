@@ -1,6 +1,6 @@
 // models/catalog/Brand.ts
 import { Schema } from "mongoose";
-import { applyAutoSlug, applyDefaultImage, opts, registerModel, toSlug } from "../helpers";
+import { applyAutoSlug, applyCleanRedDefaultMedia, opts, registerModel, toSlug } from "../helpers";
 
 const BrandSchema = new Schema(
   {
@@ -18,6 +18,6 @@ const BrandSchema = new Schema(
 
 BrandSchema.index({ isActive: 1, isFeatured: 1, sortOrder: 1 });
 applyAutoSlug(BrandSchema);
-applyDefaultImage(BrandSchema, { field: "logo", size: "500x500" });
+applyCleanRedDefaultMedia(BrandSchema, { field: "logo" });
 
 export const Brand = registerModel("Brand", BrandSchema);

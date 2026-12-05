@@ -1,8 +1,6 @@
 import { SearchX } from "lucide-react";
 import type React from "react";
 import type { ApplianceProduct } from "../types";
-import { combinedRating } from "../reviews";
-import type { ReviewSummaryMap } from "../hooks/useReviewSummary";
 import ProductCard from "./ProductCard";
 
 interface ProductGridProps {
@@ -10,7 +8,6 @@ interface ProductGridProps {
   wishlistIds: string[];
   addingProductId: string | null;
   addedSuccessId: string | null;
-  reviewSummary: ReviewSummaryMap;
   onResetFilters: () => void;
   onQuickView: (product: ApplianceProduct) => void;
   onToggleWishlist: (productId: string, e?: React.MouseEvent) => void;
@@ -22,7 +19,6 @@ export default function ProductGrid({
   wishlistIds,
   addingProductId,
   addedSuccessId,
-  reviewSummary,
   onResetFilters,
   onQuickView,
   onToggleWishlist,
@@ -55,7 +51,6 @@ export default function ProductGrid({
               isWishlisted={wishlistIds.includes(product.id)}
               isAdding={addingProductId === product.id}
               isAdded={addedSuccessId === product.id}
-              rating={combinedRating(product, reviewSummary[product.id])}
               onQuickView={onQuickView}
               onToggleWishlist={onToggleWishlist}
               onAddToCart={onAddToCart}

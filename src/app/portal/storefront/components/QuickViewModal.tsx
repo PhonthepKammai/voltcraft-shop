@@ -1,6 +1,5 @@
-import { useState } from "react";
-import { Minus, Plus, ShoppingCart, Star, Truck, X, ShieldCheck, Zap } from "lucide-react";
-import { useContext } from "react";
+import { useState, useContext } from "react";
+import { Minus, Plus, ShoppingCart, Truck, X, ShieldCheck, Zap } from "lucide-react";
 import { FLASH_PER_ORDER_LIMIT, FlashSaleContext, useEffectivePrice } from "../hooks/useFlashSale";
 import Countdown from "./Countdown";
 import { MAX_QUANTITY_PER_ITEM } from "@/lib/orderTypes";
@@ -9,14 +8,11 @@ import { formatBaht } from "../pricing";
 import { CATEGORY_TH, discountPercent, productDescriptionTH, productNameTH, serviceBadgeTH } from "../th";
 import type { ApplianceProduct } from "../types";
 import ProductImage from "./ui/ProductImage";
-import ProductReviews from "./ProductReviews";
 
 interface QuickViewModalProps {
   product: ApplianceProduct;
   onClose: () => void;
   onOpenCart: () => void;
-  rating: { count: number; average: number };
-  onReviewSaved?: () => void;
   onAddToCart: (
     product: ApplianceProduct,
     withInstall?: boolean,
@@ -26,7 +22,7 @@ interface QuickViewModalProps {
   ) => void;
 }
 
-export default function QuickViewModal({ product, onClose, onOpenCart, onAddToCart, rating, onReviewSaved }: QuickViewModalProps) {
+export default function QuickViewModal({ product, onClose, onOpenCart, onAddToCart }: QuickViewModalProps) {
   const [quantity, setQuantity] = useState(1);
   const [withInstall, setWithInstall] = useState(product.badges.service === "Free Install");
   const [withHaulAway, setWithHaulAway] = useState(false);
@@ -83,13 +79,6 @@ export default function QuickViewModal({ product, onClose, onOpenCart, onAddToCa
               <span className="mr-2 rounded-sm bg-ink px-1.5 py-0.5 align-middle text-[11px] font-medium text-white">Official</span>
               {name}
             </h2>
-            <div className="mt-2 flex items-center gap-3 text-sm">
-              <span className="flex items-center gap-1 border-r border-slate-200 pr-3 text-brand">
-                <span className="underline">{rating.average.toFixed(1)}</span>
-                <Star className="h-3.5 w-3.5 fill-brand" />
-              </span>
-              <a href="#reviews" className="text-slate-600 hover:text-brand">{rating.count.toLocaleString("th-TH")} รีวิว</a>
-            </div>
 
             {flash && endsAt && (
               <div className="mt-4 flex items-center justify-between gap-2 bg-gradient-to-r from-brand to-brand-dark px-4 py-2 text-white">
@@ -190,10 +179,6 @@ export default function QuickViewModal({ product, onClose, onOpenCart, onAddToCa
                 </div>
               ))}
             </dl>
-
-            <div id="reviews">
-              <ProductReviews product={product} onReviewSaved={onReviewSaved} />
-            </div>
           </div>
         </div>
       </div>

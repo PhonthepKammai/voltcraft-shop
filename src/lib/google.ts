@@ -14,17 +14,25 @@ export function getGoogleConfig() {
   return { clientId, clientSecret };
 }
 
-/** The callback URL registered in Google Cloud. APP_URL wins when the app runs behind a proxy. */
+/** The callback URL registered in Google Cloud. APP_URL / NEXT_PUBLIC_APP_URL wins behind a proxy. */
 export function getRedirectUri(request: Request) {
-  const base = process.env.APP_URL?.trim() || new URL(request.url).origin;
+  const base =
+    process.env.APP_URL?.trim() ||
+    process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+    new URL(request.url).origin;
   return `${base.replace(/\/+$/, "")}/api/auth/google/callback`;
 }
 
-/** Same rule as the sign-in page: only same-site paths, never API or auth pages. */
+/** Only same-site paths; never external URLs, API routes, or auth pages. */
 export function safeNextPath(next: string | null | undefined) {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return "/";
-  if (next.startsWith("/api/") || next.startsWith("/portal/auth")) return "/";
-  return next;
+  const trimmed = next?.trim();
+  if (!trimmed || !trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.startsWith("/\\")) {
+    return "/";
+  }
+  if (trimmed.startsWith("/api/") || trimmed.startsWith("/portal/auth")) {
+    return "/";
+  }
+  return trimmed;
 }
 
 const base64url = (buf: Buffer) => buf.toString("base64url");
@@ -65,6 +73,17 @@ export interface GoogleProfile {
   sub: string;
   email: string;
   name: string;
+  picture?: string;
+}
+
+function sanitizeGooglePicture(picture: unknown): string | undefined {
+  if (typeof picture !== "string" || !picture.trim()) return undefined;
+  try {
+    const parsed = new URL(picture.trim());
+    return parsed.protocol === "https:" ? parsed.toString() : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Exchanges the authorization code and verifies the ID token (signature, issuer, audience, nonce). */
@@ -87,6 +106,7 @@ export async function exchangeCodeForProfile(opts: {
       grant_type: "authorization_code",
       code_verifier: opts.verifier,
     }),
+    signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) throw new Error(`token exchange failed (${response.status})`);
   const tokens = (await response.json()) as { id_token?: string };
@@ -100,6 +120,17 @@ export async function exchangeCodeForProfile(opts: {
   if (payload.email_verified !== true || typeof payload.email !== "string" || typeof payload.sub !== "string") {
     throw new Error("email not verified");
   }
-  const name = typeof payload.name === "string" && payload.name.trim() ? payload.name.trim() : payload.email.split("@")[0];
-  return { sub: payload.sub, email: payload.email.toLowerCase(), name: name.slice(0, 100) };
+
+  const normalizedEmail = payload.email.trim().toLowerCase();
+  const rawName =
+    typeof payload.name === "string" && payload.name.trim()
+      ? payload.name.trim()
+      : normalizedEmail.split("@")[0];
+
+  return {
+    sub: payload.sub,
+    email: normalizedEmail,
+    name: rawName.slice(0, 100),
+    picture: sanitizeGooglePicture(payload.picture),
+  };
 }

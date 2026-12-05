@@ -10,7 +10,6 @@ const CouponSchema = new Schema(
       unique: true,
       uppercase: true,
       trim: true,
-      index: true,
     },
     title: { type: String, required: true, trim: true },
     description: { type: String, trim: true, default: "" },
@@ -33,6 +32,8 @@ const CouponSchema = new Schema(
       default: [], // ว่าง = ใช้ได้กับทุกหมวดหมู่
     },
 
+    requiresClaim: { type: Boolean, default: false }, // true = ต้องกดเก็บคูปองก่อนใช้
+
     usageLimit: { type: Number, default: null, min: 1 }, // โควต้าการใช้รวมทั้งระบบ (null = ไม่จำกัด)
     usedCount: { type: Number, default: 0, min: 0 }, // ใช้ไปแล้วกี่ครั้ง
 
@@ -51,15 +52,18 @@ CouponSchema.index({ isActive: 1, startsAt: 1, expiresAt: 1 });
 
 export type CouponDoc = InferSchemaType<typeof CouponSchema>;
 
-// ตรวจว่าคูปองลดเปอร์เซ็นต์ไม่เกิน 100% และวันหมดอายุไม่ก่อนวันเริ่ม
 CouponSchema.pre("validate", function (this: HydratedDocument<CouponDoc>) {
-  if (this.type === "percent" && typeof this.value === "number" && this.value > 100) {
-    this.invalidate("value", "Percentage discount cannot exceed 100");
+  if (typeof this.value === "number") {
+    if (this.value <= 0) {
+      this.invalidate("value", "Discount value must be greater than 0");
+    } else if (this.type === "percent" && this.value > 100) {
+      this.invalidate("value", "Percentage discount cannot exceed 100");
+    }
   }
-  if (this.startsAt && this.expiresAt && this.expiresAt < this.startsAt) {
+
+  if (this.startsAt && this.expiresAt && this.expiresAt <= this.startsAt) {
     this.invalidate("expiresAt", "expiresAt must be after startsAt");
   }
 });
-
 
 export const Coupon = registerModel("Coupon", CouponSchema);

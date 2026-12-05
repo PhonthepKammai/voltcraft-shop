@@ -5,9 +5,7 @@ import { INPUT_CLASS } from "../constants";
 import GoogleButton from "./GoogleButton";
 import PasswordToggle from "./ui/PasswordToggle";
 import { useLoginForm } from "../hooks/useLoginForm";
-import { useAuth } from "../hooks/useAuth";
 import { useToast } from "@/components/ui/ToastProvider";
-import { useConfirm } from "@/components/ui/ConfirmProvider";
 
 interface RegisterViewProps {
   onSuccess?: () => void;

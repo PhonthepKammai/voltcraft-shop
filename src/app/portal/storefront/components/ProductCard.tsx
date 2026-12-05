@@ -1,4 +1,4 @@
-import { Heart, Star, ShoppingCart, Check, Zap } from "lucide-react";
+import { Heart, ShoppingCart, Check, Zap } from "lucide-react";
 import { useEffectivePrice } from "../hooks/useFlashSale";
 import type React from "react";
 import { formatBaht } from "../pricing";
@@ -11,7 +11,6 @@ interface ProductCardProps {
   isWishlisted: boolean;
   isAdding: boolean;
   isAdded: boolean;
-  rating: { count: number; average: number };
   onQuickView: (product: ApplianceProduct) => void;
   onToggleWishlist: (productId: string, e?: React.MouseEvent) => void;
   onAddToCart: (product: ApplianceProduct, withInstall?: boolean, withHaulAway?: boolean, e?: React.MouseEvent) => void;
@@ -22,7 +21,6 @@ export default function ProductCard({
   isWishlisted,
   isAdding,
   isAdded,
-  rating,
   onQuickView,
   onToggleWishlist,
   onAddToCart,
@@ -80,10 +78,9 @@ export default function ProductCard({
             )}
           </div>
           <div className="mt-1 flex items-center justify-between gap-1">
-            <span className="flex items-center gap-0.5 text-[11px] text-slate-500">
-              <Star className="h-3 w-3 fill-[#ffce3d] text-[#ffce3d]" />
-              {rating.average.toFixed(1)}
-              <span className="ml-1">({rating.count.toLocaleString("th-TH")} รีวิว)</span>
+            {/* ข้อมูลจำลองแทนส่วนรีวิว */}
+            <span className="text-[11px] text-slate-500">
+              {product.inStock ? "สินค้าพร้อมส่ง • ประกันศูนย์" : "สินค้าหมดชั่วคราว"}
             </span>
             <button
               type="button"

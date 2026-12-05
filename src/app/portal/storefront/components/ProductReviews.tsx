@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Bot, Star, BadgeCheck } from "lucide-react";
-import { botSummary, REVIEW_COMMENT_MAX, REVIEW_COMMENT_MIN, sampleReviews, summarize, type ReviewView } from "../reviews";
+// import { botSummary, REVIEW_COMMENT_MAX, REVIEW_COMMENT_MIN, sampleReviews, summarize, type ReviewView } from "../reviews";
 import type { ApplianceProduct } from "../types";
 
 interface ProductReviewsProps {
@@ -114,12 +114,12 @@ export default function ProductReviews({ product, onReviewSaved }: ProductReview
           <div className="mt-1 flex justify-center"><Stars value={stats.average} size="h-4 w-4" /></div>
           <p className="mt-1 text-xs text-slate-500">{stats.count} รีวิว</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        {/* <div className="flex flex-wrap gap-2">
           {filterButton("all", "ทั้งหมด")}
           {([5, 4, 3, 2, 1] as const).map((s) => filterButton(s, `${s} ดาว (${stats.byStar[s]})`))}
           {filterButton("real", `จากผู้ซื้อจริง (${realReviews.length})`)}
           {filterButton("bot", `ตัวอย่างจากบอท (${samples.length})`)}
-        </div>
+        </div> */}
       </div>
 
       {/* Review bot summary */}

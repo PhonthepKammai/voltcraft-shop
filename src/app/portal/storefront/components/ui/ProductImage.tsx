@@ -27,14 +27,14 @@ export default function ProductImage({ product, alt, className = "", small = fal
   }, [src]);
 
   if (!src) {
-    const Icon = CATEGORY_ICONS[product.category ?? "All"];
+    // const Icon = CATEGORY_ICONS[product.category ?? "All"];
     return (
       <div
         role="img"
         aria-label={alt}
         className={`flex flex-col items-center justify-center gap-1 bg-gradient-to-br from-ink to-[#3a0d12] text-white ${className}`}
       >
-        <Icon className={small ? "h-6 w-6 text-brand" : "h-1/3 w-1/3 max-h-24 max-w-24 text-brand"} strokeWidth={1.5} />
+        {/* <Icon className={small ? "h-6 w-6 text-brand" : "h-1/3 w-1/3 max-h-24 max-w-24 text-brand"} strokeWidth={1.5} /> */}
         {!small && <span className="px-2 text-center font-mono text-[10px] text-white/70">{product.modelCode}</span>}
       </div>
     );

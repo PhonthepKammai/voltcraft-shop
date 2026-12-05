@@ -21,8 +21,7 @@ import { useCart } from "./hooks/useCart";
 import { useCoupons } from "./hooks/useCoupons";
 import { FlashSaleContext, useFlashSaleData } from "./hooks/useFlashSale";
 import { useProductFilters } from "./hooks/useProductFilters";
-import { useReviewSummary } from "./hooks/useReviewSummary";
-import { combinedRating } from "./reviews";
+// import { useReviewSummary } from "./hooks/useReviewSummary";
 import { useSession } from "./hooks/useSession";
 import { useToast } from "./hooks/useToast";
 import { useWishlist } from "./hooks/useWishlist";
@@ -42,7 +41,7 @@ export default function StorefrontClient({ products, categories, initialFlash, d
   const { wishlistIds, toggleWishlist } = useWishlist(triggerToast);
   const filters = useProductFilters(wishlistIds, products);
   const session = useSession();
-  const reviewSummary = useReviewSummary();
+  // const reviewSummary = useReviewSummary();
   const flashSale = useFlashSaleData(initialFlash);
   const coupons = useCoupons();
   const flashPrices = Object.fromEntries(flashSale.current.items.map((i) => [i.productId, i.flashPrice]));
@@ -121,7 +120,6 @@ export default function StorefrontClient({ products, categories, initialFlash, d
           wishlistIds={wishlistIds}
           addingProductId={addingProductId}
           addedSuccessId={addedSuccessId}
-          reviewSummary={reviewSummary.summary}
           onResetFilters={filters.resetAllFilters}
           onQuickView={setQuickViewProduct}
           onToggleWishlist={toggleWishlist}
@@ -155,8 +153,6 @@ export default function StorefrontClient({ products, categories, initialFlash, d
           onClose={() => setQuickViewProduct(null)}
           onOpenCart={() => setIsCartOpen(true)}
           onAddToCart={handleAddToCart}
-          rating={combinedRating(quickViewProduct, reviewSummary.summary[quickViewProduct.id])}
-          onReviewSaved={() => void reviewSummary.reload()}
         />
       )}
 
